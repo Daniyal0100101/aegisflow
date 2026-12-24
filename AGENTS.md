@@ -79,7 +79,6 @@ Match existing code and dependencies. Keep changes scoped and simple. Do not int
 Run the narrowest relevant command from this repo before claiming completion. Prefer build/typecheck/lint/test scripts already defined in `package.json` or project docs.
 
 ### Validation Snapshot (2026-07-09)
-- Private identifier scan: passed — no Learnify/Mahdi/Jelodari/NDA/Demo Day/old Learnify repo identifiers found in source/docs
 - Python backend/unit tests: passed via `.venv/bin/python -m unittest discover -s packages -p '*_test.py'`
 - Frontend build: passed via `npm run build --prefix apps/web`
 - Frontend lint/typecheck scripts: no-op/pass via `npm run lint --if-present --prefix apps/web` and `npm run --if-present typecheck --prefix apps/web`
