@@ -8,17 +8,17 @@ AegisFlow is Daniyal's independent, public-safe multi-agent operational decision
 
 Read these AGENT_OS docs before non-trivial work:
 
-- `/mnt/c/Users/DANIYAL/Documents/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/PROJECT_INDEX.md`
-- `/mnt/c/Users/DANIYAL/Documents/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/PRD.md`
-- `/mnt/c/Users/DANIYAL/Documents/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/ARCHITECTURE.md`
-- `/mnt/c/Users/DANIYAL/Documents/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/UI_SPEC.md`
-- `/mnt/c/Users/DANIYAL/Documents/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/TASKS.md`
-- `/mnt/c/Users/DANIYAL/Documents/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/DECISIONS.md`
+- `~/context/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/PROJECT_INDEX.md`
+- `~/context/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/PRD.md`
+- `~/context/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/ARCHITECTURE.md`
+- `~/context/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/UI_SPEC.md`
+- `~/context/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/TASKS.md`
+- `~/context/Ideaverse/AGENT_OS/01_PROJECTS/aegisflow/DECISIONS.md`
 
 ## Repo Layout
 
 ```
-multiagent-sim/
+aegisflow/
 ├── apps/
 │   ├── api/          # FastAPI backend
 │   └── web/          # Next.js 15 dashboard
@@ -47,19 +47,18 @@ See `PROJECT_INDEX.md` and inspect the repo before editing. Do not assume struct
 ## Commands
 
 ### Python Backend
-- `cd apps/api && python -m unittest discover -s packages -p '*_test.py'`
-- `cd apps/api && python -m pytest` (if pytest configured)
+- `python -m unittest packages.rules_test` (from the repo root; the command CI runs)
 - `docker compose up --build api`
 
 ### Frontend
 - `cd apps/web && npm run dev`
 - `cd apps/web && npm run build`
-- `cd apps/web && npm run lint`
+- `cd apps/web && npm test`
 - `cd apps/web && npm run typecheck`
 
 ### Full Stack
 - `docker compose up --build`
-- `make test` (runs all validation)
+- `make test` (Python unit tests only)
 
 ## Coding Conventions
 
@@ -102,6 +101,6 @@ No production deployment configured yet. Local development via `docker compose u
 
 ## Relationship To Learnify
 
-- Learnify Health Evaluation remains a private reference-only project at `../learnify-health-evaluation/`.
+- Learnify Health Evaluation remains a private reference-only project at `../learnify-health-evaluation-private/`.
 - AegisFlow is the independent public-safe lane.
 - Do not copy exact Learnify repo/materials/prompts/screenshots/docs into AegisFlow.
