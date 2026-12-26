@@ -44,5 +44,5 @@ jobs:
         with:
           python-version: '3.11'
       # These offline rule tests require only Pydantic from the API requirements.
-      - run: python -m pip install pydantic==2.6.4
+      - run: python -m pip install pydantic==2.14.4
       - run: python -m unittest packages.rules_test
