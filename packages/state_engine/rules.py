@@ -214,14 +214,14 @@ def apply_proposal_transition(proposal: AgentProposal, state: SimulationState) -
     state.timeline.append(summary)
     
     # Update risk level based on stability thresholds
-    if state.stability_score >= 60:
-        state.risk_level = "moderate"
-    if state.stability_score >= 80:
-        state.risk_level = "low"
-    if state.stability_score < 45:
-        state.risk_level = "high"
     if state.stability_score < 30:
         state.risk_level = "critical"
+    elif state.stability_score < 45:
+        state.risk_level = "high"
+    elif state.stability_score < 80:
+        state.risk_level = "moderate"
+    else:
+        state.risk_level = "low"
         
     # Append to completed interventions / decisions lists
     if action_type in {"escalate", "mitigate", "rhythm_support", "supportive"}:
