@@ -17,8 +17,10 @@ def generate_confidence_profile(
     elif len(unique_types) == 1:
         alignment_score = 1.0
     else:
-        # If specialists differ, lower alignment coefficient
-        alignment_score = max(0.2, 1.0 - (len(unique_types) / len(proposals)))
+        # If specialists differ, lower alignment coefficient. Only the disagreement
+        # beyond the first opinion counts, so two complementary specialists are not
+        # scored as if nobody agreed.
+        alignment_score = max(0.2, 1.0 - ((len(unique_types) - 1) / len(proposals)) * 0.5)
         
     # Scale based on review confidence
     base_confidence = review.confidence_score
