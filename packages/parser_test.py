@@ -58,6 +58,24 @@ class TestReviewParsing(unittest.TestCase):
         self.assertEqual(parsed["safety_flags"], [])
         self.assertEqual(parsed["confidence_score"], 95)
 
+    def test_blank_safety_flags_line_reports_no_flags(self):
+        parsed = _parse_review_response(
+            "Criticism: Proposals are sound.\n"
+            "Safety Flags:\n"
+            "Confidence Score: 90\n"
+        )
+        self.assertEqual(parsed["safety_flags"], [])
+        self.assertEqual(parsed["confidence_score"], 90)
+
+    def test_bulleted_labels_are_parsed(self):
+        parsed = _parse_review_response(
+            "- Criticism: Proposals are sound.\n"
+            "- Safety Flags: None\n"
+            "- Confidence Score: 90\n"
+        )
+        self.assertEqual(parsed["criticism"], "Proposals are sound.")
+        self.assertEqual(parsed["safety_flags"], [])
+
     def test_real_safety_flags_are_kept(self):
         parsed = _parse_review_response(
             "Criticism: Bleeding risk.\n"

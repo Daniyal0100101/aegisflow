@@ -93,6 +93,19 @@ class TestAegisFlowEngine(unittest.TestCase):
         self.assertEqual(self.disaster_state.metrics["containment_rate"], 35)
         self.assertEqual(self.disaster_state.metrics["hazmat_ppm"], 340)
 
+    def test_risk_level_recovers_in_mid_band(self):
+        self.clinical_state.stability_score = 50
+        proposal = AgentProposal(
+            recommended_action="Continue observation",
+            short_reason="Stable enough to observe.",
+            urgency="low",
+            target_metric="stability",
+            action_type="monitor"
+        )
+
+        apply_proposal_transition(proposal, self.clinical_state)
+        self.assertEqual(self.clinical_state.risk_level, "moderate")
+
     def test_evaluation_scoring(self):
         proposal1 = AgentProposal(
             recommended_action="Action A", short_reason="R1", urgency="critical", target_metric="m1", action_type="mitigate"

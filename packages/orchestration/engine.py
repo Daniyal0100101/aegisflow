@@ -60,8 +60,8 @@ def _call_gemini_api(prompt: str, temperature: float = 0.2) -> str:
 def _extract_labelled_field(text: str, label: str) -> str:
     """Read one `Label: value` field, tolerating Markdown emphasis around the label."""
     pattern = (
-        rf"[*_#\s]*{label}[*_\s]*:\s*[*_\s]*"
-        r"(.+?)(?=\n[*_#\s]*[A-Z][A-Za-z_ ]+?[*_\s]*:|\Z)"
+        rf"[*_#\->\s]*{label}[*_ \t]*:[ \t]*[*_ \t]*"
+        r"(.*?)(?=\n[*_#\->\s]*[A-Z][A-Za-z_ ]+?[*_\s]*:|\Z)"
     )
     match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
     if not match:
