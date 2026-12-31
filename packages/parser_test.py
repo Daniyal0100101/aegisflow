@@ -76,6 +76,26 @@ class TestReviewParsing(unittest.TestCase):
         self.assertEqual(parsed["criticism"], "Proposals are sound.")
         self.assertEqual(parsed["safety_flags"], [])
 
+    def test_flag_description_with_a_colon_is_kept(self):
+        parsed = _parse_review_response(
+            "Safety Flags:\n"
+            "- Bleeding hazard: excessive dose\n"
+            "Confidence Score: 60\n"
+        )
+        self.assertEqual(parsed["safety_flags"], ["Bleeding hazard: excessive dose"])
+        self.assertFalse(parsed["is_approved"])
+
+    def test_a_label_quoted_mid_sentence_is_not_a_field(self):
+        parsed = _parse_review_response(
+            "Criticism: The draft says Safety Flags: None\n"
+            "Suggested Modification: Correct the assessment.\n"
+            "Safety Flags: Bleeding hazard\n"
+            "Confidence Score: 60\n"
+        )
+        self.assertEqual(parsed["criticism"], "The draft says Safety Flags: None")
+        self.assertEqual(parsed["safety_flags"], ["Bleeding hazard"])
+        self.assertFalse(parsed["is_approved"])
+
     def test_real_safety_flags_are_kept(self):
         parsed = _parse_review_response(
             "Criticism: Bleeding risk.\n"

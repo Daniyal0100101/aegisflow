@@ -57,11 +57,30 @@ def _call_gemini_api(prompt: str, temperature: float = 0.2) -> str:
     except Exception as e:
         raise RuntimeError(f"Gemini SDK Client Error: {e}")
 
+# The labels the agent prompts ask for. A field ends at the next one of these,
+# so a value that contains a colon ("Bleeding hazard: excessive dose") stays whole.
+_RESPONSE_LABELS = (
+    "Recommended Action",
+    "Short Reason",
+    "Urgency",
+    "Expected Effect",
+    "Target Metric",
+    "Action Type",
+    "Criticism",
+    "Suggested Modification",
+    "Safety Flags",
+    "Confidence Score",
+)
+
+# Markdown emphasis, headings and list markers the model may put before a label.
+_LABEL_PREFIX = r"[*_#>\- \t]*"
+_NEXT_LABEL = rf"\n{_LABEL_PREFIX}(?:{'|'.join(_RESPONSE_LABELS)})[*_ \t]*:"
+
 def _extract_labelled_field(text: str, label: str) -> str:
     """Read one `Label: value` field, tolerating Markdown emphasis around the label."""
     pattern = (
-        rf"[*_#\->\s]*{label}[*_ \t]*:[ \t]*[*_ \t]*"
-        r"(.*?)(?=\n[*_#\->\s]*[A-Z][A-Za-z_ ]+?[*_\s]*:|\Z)"
+        rf"(?:^|\n){_LABEL_PREFIX}{label}[*_ \t]*:[ \t]*[*_ \t]*"
+        rf"(.*?)(?={_NEXT_LABEL}|\Z)"
     )
     match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
     if not match:
