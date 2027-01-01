@@ -105,12 +105,11 @@ AegisFlow uses the official `google-genai` Python SDK with `gemini-3-flash`.
 ## Testing
 
 ```powershell
-# Unit tests (state engine + scoring)
-python -m unittest packages.rules_test
-
-# Full E2E verification (requires API server running on port 8000)
-python packages/rules_test.py
+# Unit tests (state engine, scoring, and agent-response parsing)
+python -m unittest discover -s packages -p "*_test.py"
 ```
+
+Run from the repository root so the `packages` modules resolve.
 
 ---
 

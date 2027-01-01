@@ -57,12 +57,41 @@ def _call_gemini_api(prompt: str, temperature: float = 0.2) -> str:
     except Exception as e:
         raise RuntimeError(f"Gemini SDK Client Error: {e}")
 
+# The labels the agent prompts ask for. A field ends at the next one of these,
+# so a value that contains a colon ("Bleeding hazard: excessive dose") stays whole.
+_RESPONSE_LABELS = (
+    "Recommended Action",
+    "Short Reason",
+    "Urgency",
+    "Expected Effect",
+    "Target Metric",
+    "Action Type",
+    "Criticism",
+    "Suggested Modification",
+    "Safety Flags",
+    "Confidence Score",
+)
+
+# Markdown emphasis, headings and list markers the model may put before a label.
+_LABEL_PREFIX = r"[*_#>\- \t]*"
+_NEXT_LABEL = rf"\n{_LABEL_PREFIX}(?:{'|'.join(_RESPONSE_LABELS)})[*_ \t]*:"
+
+def _extract_labelled_field(text: str, label: str) -> str:
+    """Read one `Label: value` field, tolerating Markdown emphasis around the label."""
+    pattern = (
+        rf"(?:^|\n){_LABEL_PREFIX}{label}[*_ \t]*:[ \t]*[*_ \t]*"
+        rf"(.*?)(?={_NEXT_LABEL}|\Z)"
+    )
+    match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
+    if not match:
+        return ""
+    return " ".join(match.group(1).strip().strip("*_ ").split())
+
+
 def _parse_proposal_response(text: str) -> Dict[str, str]:
     """Defensively parse structured specialist proposals from text output."""
     def extract(label: str) -> str:
-        pattern = rf"{label}:\s*(.+?)(?=\n[A-Z][A-Za-z_ ]+?:|\Z)"
-        match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
-        return " ".join(match.group(1).strip().split()) if match else ""
+        return _extract_labelled_field(text, label)
 
     action = extract("Recommended Action")
     reason = extract("Short Reason")
@@ -103,16 +132,21 @@ def _parse_proposal_response(text: str) -> Dict[str, str]:
 def _parse_review_response(text: str) -> Dict[str, Any]:
     """Parse review criticism report from text."""
     def extract(label: str) -> str:
-        pattern = rf"{label}:\s*(.+?)(?=\n[A-Z][A-Za-z_ ]+?:|\Z)"
-        match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
-        return " ".join(match.group(1).strip().split()) if match else ""
-        
+        return _extract_labelled_field(text, label)
+
     critique = extract("Criticism")
     mod = extract("Suggested Modification")
     flags_str = extract("Safety Flags")
     score_str = extract("Confidence Score")
     
-    flags = [f.strip("-* ").strip() for f in flags_str.split(",") if f.strip()] if flags_str else []
+    # The critic prompt asks for "None" when nothing is wrong, so those words are
+    # not safety flags and must not count against the confidence score.
+    _NO_FLAG_WORDS = {"none", "none detected", "n/a", "na", "no", "no flags", "nil"}
+    flags = [
+        f.strip("-* ").strip()
+        for f in flags_str.split(",")
+        if f.strip() and f.strip("-* ").strip().lower().rstrip(".") not in _NO_FLAG_WORDS
+    ] if flags_str else []
     
     try:
         score = int(re.search(r"\d+", score_str).group())
